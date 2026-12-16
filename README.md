@@ -1,22 +1,24 @@
 # odoo_mcp_server_mpi
 
-Odoo MCP Server (`mpi_mcp_server`) maintained and security-hardened by **MPI GmbH, Michael Plöckinger** ([https://mpi-erp.at](https://mpi-erp.at)).
+Independent security-hardening extension (`mpi_mcp_server_hardening`) for the Odoo `mcp_server` module, maintained by **MPI GmbH, Michael Plöckinger** ([https://mpi-erp.at](https://mpi-erp.at)).
 
-> **Origin:** Based on the Odoo Apps module [MCP Server (`https://apps.odoo.com/apps/modules/20.0/mcp_server`)](https://apps.odoo.com/apps/modules/20.0/mcp_server).
+This repository contains **only** MPI GmbH's original extension module (`depends: ["mcp_server"]`) and does not copy or redistribute any source code or assets from `mcp_server`.
 
 ## Branches by Odoo Version
 
 | Branch | Odoo Version | Module Version |
 | ------ | ------------ | -------------- |
-| `16.0` | Odoo 16.0    | `16.0.2.3.2`   |
-| `17.0` | Odoo 17.0    | `17.0.2.3.2`   |
-| `18.0` | Odoo 18.0    | `18.0.2.3.2`   |
-| `19.0` | Odoo 19.0    | `19.0.2.3.2`   |
-| `20.0` | Odoo 20.0    | `20.0.2.3.2`   |
+| `16.0` | Odoo 16.0    | `16.0.1.0.0`   |
+| `17.0` | Odoo 17.0    | `17.0.1.0.0`   |
+| `18.0` | Odoo 18.0    | `18.0.1.0.0`   |
+| `19.0` | Odoo 19.0    | `19.0.1.0.0`   |
+| `20.0` | Odoo 20.0    | `20.0.1.0.0`   |
 
-## Odoo.sh Deployment
+## Prerequisites
 
-Odoo.sh installs Python dependencies from `requirements.txt` at the **repository root**:
+Install the upstream [`mcp_server`](https://apps.odoo.com/apps/modules/20.0/mcp_server) module (by much. Consulting) separately in your Odoo addons path before installing `mpi_mcp_server_hardening`.
+
+For Odoo.sh deployments, `requirements.txt` at the repository root provides the Python dependencies required by `mcp_server`:
 
 ```text
 authlib>=1.6.12,<1.7.0
@@ -24,13 +26,14 @@ defusedxml
 packaging
 ```
 
-## Security Hardening Defaults
+## Security Hardening Controls
 
-- **Rate limiting** (`mpi_mcp_server.enable_rate_limiting`) is **enabled by default** (300 req/min per user per worker).
-- **OAuth 2.1** (`mpi_mcp_server.enable_oauth`) is **disabled by default** (API keys only until an administrator enables OAuth; when OAuth is enabled, Dynamic Client Registration `/mcp/oauth/register` can also be toggled via `mpi_mcp_server.allow_oauth_dcr` and browser origins should be restricted via `mpi_mcp_server.allowed_origins`).
-- **Chatter `post_message`** restricts posts to internal notes (`subtype="note"`, no `partner_ids`) by default (`mpi_mcp_server.allow_external_chatter_messages = False`) to prevent accidental customer emails.
-- **Attachment download links** keep a 1-hour default TTL (`mpi_mcp_server.link_ttl_hours = 1`) and can be disabled altogether via `mpi_mcp_server.allow_attachment_download_links`.
+- **OAuth 2.1 disabled by default** (`mcp_server.enable_oauth`) — API-key authentication works out of the box; OAuth 2.1 routes return HTTP 404 until opted in.
+- **OAuth Dynamic Client Registration kill-switch** (`mpi_mcp_server_hardening.allow_oauth_dcr`) — independently disable `/mcp/oauth/register` and omit `registration_endpoint` from `/.well-known/oauth-authorization-server`.
+- **Rate limiting enabled by default** (`mcp_server.enable_rate_limiting`) — per-user request limits active across `/mcp`, REST, and XML-RPC endpoints out of the box.
+- **Chatter email guard** (`mpi_mcp_server_hardening.allow_external_chatter_messages`, default `False`) — restricts `post_message` to internal notes (`subtype="note"`) without `partner_ids` notifications unless explicitly enabled.
+- **Attachment download link control** (`mpi_mcp_server_hardening.allow_attachment_download_links`, default `True`) — toggle whether `read_attachment` may generate unauthenticated signed `/web/content` download links.
 
 ## License
 
-See [LICENSE](LICENSE) (`OPL-1`).
+Licensed under [LGPL-3](LICENSE).
