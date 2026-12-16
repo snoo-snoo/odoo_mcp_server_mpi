@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_mcp_hardening" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mcp.hardening</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mcp_server.res_config_settings_view_form_mcp" />
+        <field name="arch" type="xml">
+            <xpath expr="//div[@id='mcp_enable_oauth_setting']" position="after">
+                <div
+                    class="col-12 col-lg-6 o_setting_box"
+                    id="mcp_allow_oauth_dcr_setting"
+                    attrs="{'invisible': ['|', ('mcp_enabled', '=', False), ('mcp_enable_oauth', '=', False)]}"
+                >
+                    <div class="o_setting_left_pane">
+                        <field name="mcp_allow_oauth_dcr" />
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="mcp_allow_oauth_dcr" />
+                        <div class="text-muted">
+                            Allow clients to self-register at /mcp/oauth/register (disable for pre-registered clients only)
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@id='mcp_link_ttl_hours_setting']" position="before">
+                <div
+                    class="col-12 col-lg-6 o_setting_box"
+                    id="mcp_allow_external_chatter_messages_setting"
+                >
+                    <div class="o_setting_left_pane">
+                        <field name="mcp_allow_external_chatter_messages" />
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="mcp_allow_external_chatter_messages" />
+                        <div class="text-muted">
+                            Allow post_message to send public comments and notify partners (off = internal notes only)
+                        </div>
+                    </div>
+                </div>
+                <div
+                    class="col-12 col-lg-6 o_setting_box"
+                    id="mcp_allow_attachment_download_links_setting"
+                >
+                    <div class="o_setting_left_pane">
+                        <field name="mcp_allow_attachment_download_links" />
+                    </div>
+                    <div class="o_setting_right_pane">
+                        <label for="mcp_allow_attachment_download_links" />
+                        <div class="text-muted">
+                            Allow read_attachment to generate unauthenticated signed download links
+                        </div>
+                    </div>
+                </div>
+            </xpath>
+
+            <xpath expr="//div[@id='mcp_link_ttl_hours_setting']" position="attributes">
+                <attribute
+                    name="attrs"
+                >{'invisible': [('mcp_allow_attachment_download_links', '=', False)]}</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
