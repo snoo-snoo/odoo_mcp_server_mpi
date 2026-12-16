@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<odoo>
+    <record id="res_config_settings_view_form_mcp_hardening" model="ir.ui.view">
+        <field name="name">res.config.settings.view.form.inherit.mcp.hardening</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="mcp_server.res_config_settings_view_form_mcp" />
+        <field name="arch" type="xml">
+            <xpath expr="//setting[@id='mcp_enable_oauth_setting']" position="attributes">
+                <attribute
+                    name="help"
+                >Allow browser clients to sign in with Odoo via OAuth 2.1 (off by default)</attribute>
+                <attribute
+                    name="title"
+                >Allow browser MCP clients to authenticate via OAuth 2.1. Disabled by default by MCP Server Hardening; configure Allowed Browser Origins when enabling OAuth.</attribute>
+            </xpath>
+
+            <xpath expr="//setting[@id='mcp_enable_oauth_setting']" position="after">
+                <setting
+                    id="mcp_allow_oauth_dcr_setting"
+                    title="Allow MCP clients to self-register at /mcp/oauth/register (RFC 7591). Disable this when using only pre-registered OAuth clients so /mcp/oauth/register returns HTTP 404 and is omitted from discovery metadata."
+                    help="Allow clients to self-register at /mcp/oauth/register (disable for pre-registered clients only)"
+                    invisible="not mcp_enabled or not mcp_enable_oauth"
+                >
+                    <field name="mcp_allow_oauth_dcr" />
+                </setting>
+            </xpath>
+
+            <xpath
+                expr="//setting[@id='mcp_enable_rate_limiting_setting']"
+                position="attributes"
+            >
+                <attribute
+                    name="help"
+                >Enforce per-user request limits to prevent API abuse (on by default)</attribute>
+                <attribute
+                    name="title"
+                >Limit requests per user per minute across /mcp, REST, and XML-RPC endpoints. Enabled by default by MCP Server Hardening.</attribute>
+            </xpath>
+
+            <xpath expr="//setting[@id='mcp_link_ttl_hours_setting']" position="before">
+                <setting
+                    id="mcp_allow_external_chatter_messages_setting"
+                    title="Allow post_message to post public chatter comments (subtype='comment') and notify explicit partner_ids. Disabled by default so AI clients can only post internal notes without emailing external followers or customers."
+                    help="Allow post_message to send public comments and notify partners (off = internal notes only)"
+                >
+                    <field name="mcp_allow_external_chatter_messages" />
+                </setting>
+                <setting
+                    id="mcp_allow_attachment_download_links_setting"
+                    title="Allow read_attachment to generate time-limited signed /web/content download links that work without an Odoo login. Disable to permit only inline text, image, and blob reads."
+                    help="Allow read_attachment to generate unauthenticated signed download links"
+                >
+                    <field name="mcp_allow_attachment_download_links" />
+                </setting>
+            </xpath>
+
+            <xpath expr="//setting[@id='mcp_link_ttl_hours_setting']" position="attributes">
+                <attribute
+                    name="invisible"
+                >not mcp_allow_attachment_download_links</attribute>
+            </xpath>
+        </field>
+    </record>
+</odoo>
