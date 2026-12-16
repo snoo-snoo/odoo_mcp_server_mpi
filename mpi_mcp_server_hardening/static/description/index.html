@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MCP Server Hardening — MPI GmbH</title>
+</head>
+<body style="margin: 0; padding: 0; background-color: #ffffff; color: #2D3748; font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif; line-height: 1.65;">
+    <section class="oe_container" style="background-color: #ffffff; color: #2D3748; padding: 24px 0;">
+        <div class="container" style="max-width: 960px; margin: 0 auto; padding: 0 16px;">
+
+            <div style="background-color: #F2FAF7; border: 2px solid #0C645C; border-top: 8px solid #0C645C; border-radius: 16px; padding: 40px 28px 32px; margin: 8px 0 32px; text-align: center;">
+                <div style="margin-bottom: 18px;">
+                    <img src="mpi_logo.png" alt="MPI GmbH Logo" style="height: 96px; width: auto; max-width: 100%; display: inline-block;">
+                </div>
+                <div style="margin-bottom: 14px;">
+                    <span style="display: inline-block; background-color: #0C645C; color: #ffffff; font-size: 12px; font-weight: 700; letter-spacing: 0.8px; text-transform: uppercase; padding: 5px 14px; border-radius: 999px;">
+                        Odoo 17.0 &bull; Security Extension for mcp_server
+                    </span>
+                </div>
+                <h1 style="font-size: 32px; font-weight: 800; color: #1A202C; margin: 0 0 12px; line-height: 1.2;">
+                    MCP Server Hardening
+                </h1>
+                <p style="font-size: 16px; color: #2D3748; max-width: 680px; margin: 0 auto; line-height: 1.65;">
+                    Production-safe defaults and additional administrator controls layered cleanly on top of the Odoo <code>mcp_server</code> module &mdash; built as an independent extension module by <strong style="color: #0C645C;">MPI GmbH</strong>.
+                </p>
+            </div>
+
+            <div style="background-color: #F7F9FB; border: 1px solid #CBD5E1; border-left: 5px solid #0C645C; border-radius: 0 10px 10px 0; padding: 16px 20px; margin: 0 0 32px; font-size: 14px; color: #2D3748;">
+                <strong style="color: #0C645C;">Prerequisite:</strong>
+                Requires the separate <code>mcp_server</code> module installed in your addons path. This add-on depends on <code>mcp_server</code> via Odoo inheritance without redistributing any upstream code.
+            </div>
+
+            <div style="margin: 0 0 40px;">
+                <h2 style="font-size: 24px; font-weight: 800; color: #1A202C; margin: 0 0 20px; padding-bottom: 8px; border-bottom: 3px solid #4CCCA0; display: inline-block;">
+                    Hardening Controls Included
+                </h2>
+
+                <div class="row">
+                    <div class="col-12 col-md-6 mb-3" style="margin-bottom: 16px;">
+                        <div style="background-color: #F2FAF7; border: 1px solid #B7E4D5; border-left: 4px solid #0C645C; border-radius: 12px; padding: 20px; height: 100%;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: #0C645C; margin: 0 0 8px;">OAuth 2.1 Opt-In (Off by Default)</h3>
+                            <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                                Keeps <code>/mcp/oauth/*</code> and OAuth discovery endpoints returning HTTP 404 until an administrator explicitly enables OAuth 2.1 in Settings. API-key authentication continues to work immediately.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3" style="margin-bottom: 16px;">
+                        <div style="background-color: #F2FAF7; border: 1px solid #B7E4D5; border-left: 4px solid #0C645C; border-radius: 12px; padding: 20px; height: 100%;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: #0C645C; margin: 0 0 8px;">OAuth DCR Kill-Switch</h3>
+                            <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                                Adds an independent <strong>Allow Dynamic Client Registration</strong> toggle so deployments using only pre-registered OAuth clients can disable <code>/mcp/oauth/register</code> and omit it from RFC 8414 metadata.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3" style="margin-bottom: 16px;">
+                        <div style="background-color: #F2FAF7; border: 1px solid #B7E4D5; border-left: 4px solid #0C645C; border-radius: 12px; padding: 20px; height: 100%;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: #0C645C; margin: 0 0 8px;">Rate Limiting On by Default</h3>
+                            <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                                Activates per-user request rate limiting across <code>/mcp</code>, REST, and XML-RPC endpoints out of the box while remaining configurable or toggleable in Settings.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-md-6 mb-3" style="margin-bottom: 16px;">
+                        <div style="background-color: #F2FAF7; border: 1px solid #B7E4D5; border-left: 4px solid #0C645C; border-radius: 12px; padding: 20px; height: 100%;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: #0C645C; margin: 0 0 8px;">Chatter Email Guard</h3>
+                            <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                                Restricts <code>post_message</code> to internal notes (<code>subtype="note"</code>) without explicit <code>partner_ids</code> notifications by default so AI assistants cannot accidentally email customers or external followers.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div class="col-12 mb-3" style="margin-bottom: 16px;">
+                        <div style="background-color: #F2FAF7; border: 1px solid #B7E4D5; border-left: 4px solid #0C645C; border-radius: 12px; padding: 20px;">
+                            <h3 style="font-size: 16px; font-weight: 700; color: #0C645C; margin: 0 0 8px;">Attachment Download Link Control</h3>
+                            <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                                Adds <strong>Allow Unauthenticated Download Links</strong> so administrators can disable signed <code>/web/content</code> bearer URLs in <code>read_attachment</code> and restrict clients strictly to inline text, image, and blob reads.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div style="margin: 0 0 32px;">
+                <h2 style="font-size: 22px; font-weight: 800; color: #1A202C; margin: 0 0 14px; padding-bottom: 6px; border-bottom: 3px solid #4CCCA0; display: inline-block;">
+                    Configuration
+                </h2>
+                <p style="font-size: 14px; color: #2D3748; margin: 0;">
+                    Install both <code>mcp_server</code> and <code>mpi_mcp_server_hardening</code>, then open <strong>Settings &rarr; MCP Server</strong> to review and adjust all hardening switches.
+                </p>
+            </div>
+
+            <div style="border-top: 1px solid #CBD5E1; padding-top: 18px; text-align: center; font-size: 13px; color: #4A5568;">
+                <strong style="color: #0C645C;">MPI GmbH</strong> &mdash; Michael Pl&ouml;ckinger &bull; Licensed under LGPL-3
+            </div>
+        </div>
+    </section>
+</body>
+</html>
